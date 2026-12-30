@@ -140,29 +140,40 @@ export function CompareBuilder() {
 
   return (
     <PageShell size="wide" className="space-y-6">
-      <SectionCard>
+      <div>
         <p className="section-kicker">{t("compare.eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">{t("compare.title")}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">{t("compare.description")}</p>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{t("compare.title")}</h1>
+        <p className="mt-1.5 max-w-3xl text-sm leading-6 text-muted">{t("compare.description")}</p>
+      </div>
+      <SectionCard>
         <CompareSearchBar query={query} onChange={setQuery} loading={searchLoading} />
         {searchError ? <p role="status" className="mt-2 text-sm text-warning">{t("search.error")}</p> : <CompareSearchResults results={searchResults} loading={searchLoading} query={query} onAdd={addSymbol} />}
         {suggestionsStale && <p className="mt-2 text-xs text-warning">{locale === "th" ? "ผลค้นหาล่าสุดที่มี" : "Showing last available suggestions."}</p>}
+        {!query && selected.length < 4 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span>{locale === "th" ? "เพิ่มด่วน" : "Quick add"}</span>
+            {["AAPL", "MSFT", "NVDA", "PTT.BK", "ADVANC.BK"].filter((ticker) => !selected.includes(ticker)).map((ticker) => (
+              <button key={ticker} type="button" className="rounded-lg bg-accent/5 px-3 py-2 font-semibold text-accent hover:bg-accent/10" onClick={() => addSymbol(ticker)}>+ {ticker}</button>
+            ))}
+          </div>
+        )}
         <CompareDropZone selected={selected} onRemove={removeSymbol} onDropSymbol={addSymbol} onClearAll={() => setSelected([])} />
-        <div className="mt-4 flex flex-wrap gap-2">
-          {RANGES.map((item) => (
-            <button key={item} aria-pressed={range === item} onClick={() => { setRange(item); if (visibleResult) void fetchResult(item); }} className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${range === item ? "border-accent/50 bg-accent/10 text-accent" : "border-white/15 bg-white/[0.035] text-slate-300 hover:bg-white/[0.06]"}`}>{item}</button>
-          ))}
+        <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row">
+          <div className="flex rounded-xl bg-elevated p-1">
+            {RANGES.map((item) => (
+              <button key={item} aria-pressed={range === item} onClick={() => { setRange(item); if (visibleResult) void fetchResult(item); }} className="segment flex-1 px-4 max-sm:min-h-9">{item}</button>
+            ))}
+          </div>
+          <button disabled={selected.length < 2 || loadingResult} onClick={() => void fetchResult()} className="btn-primary px-6">{t("compare.showResult")}</button>
         </div>
-        <button disabled={selected.length < 2 || loadingResult} onClick={() => void fetchResult()} className="btn-premium mt-5 w-full sm:w-auto">{t("compare.showResult")}</button>
       </SectionCard>
 
-      {selected.length < 2 && <SectionCard variant="quiet" className="text-center text-slate-300">{t("compare.selectAtLeast")}</SectionCard>}
-      {loadingResult && (visibleResult ? <p role="status" className="text-sm text-slate-400">{t("compare.loading")}</p> : <LoadingSkeleton label={t("compare.loading")} />)}
+      {loadingResult && (visibleResult ? <p role="status" className="text-sm text-muted">{t("compare.loading")}</p> : <LoadingSkeleton label={t("compare.loading")} />)}
       {resultError && <ErrorState message={resultError} />}
       {visibleResult && (
         <>
           {(resultError || visibleResult.series.some((item) => item.stale)) && <p role="status" className="text-sm text-warning">{locale === "th" ? "กำลังแสดงผลเปรียบเทียบล่าสุดที่มี" : "Showing the last available comparison."}</p>}
-          <p className="text-xs text-slate-400">{visibleResult.range} · {visibleResult.baselineDate ?? "—"} – {visibleResult.endDate ?? "—"}</p>
+          <p className="text-xs text-muted">{visibleResult.range} · {visibleResult.baselineDate ?? "—"} – {visibleResult.endDate ?? "—"}</p>
           <CompareResultChart series={visibleResult.series} />
           <CompareMetricsTable series={visibleResult.series} />
           <CompareCorrelationMatrix series={visibleResult.series} />

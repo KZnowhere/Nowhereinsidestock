@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { type FormEvent, useMemo, useRef, useState } from "react";
+import { ChevronDown, CirclePlus, History, RefreshCw, Wallet } from "lucide-react";
+import { SymbolMark } from "@/components/stocks/SymbolMark";
 import { PageShell } from "@/components/ui/PageShell";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useMarketQuotes } from "@/lib/client/use-market-quotes";
@@ -9,8 +11,13 @@ import { formatMarketCurrency } from "@/lib/format/market";
 import { readTransaction, replayLedger, serializePortfolio, summarizeLedger, type TransactionType } from "@/lib/finance/portfolio-ledger";
 import { usePortfolioStore } from "@/store/portfolio-store";
 
-const input = "w-full min-w-0 rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm text-white";
-const card = "rounded-2xl border border-white/[0.08] bg-surface p-4";
+const input = "w-full min-w-0 rounded-xl border border-line bg-elevated px-3 py-2.5 text-sm text-ink";
+const card = "panel p-4 sm:p-5";
+
+function profitColor(value: number | null) {
+  return !value ? "text-ink" : value > 0 ? "text-success" : "text-danger";
+}
+
 const transactionTypes = ["buy", "sell", "dividend", "fee"] as const;
 
 export default function PortfolioPage() {
@@ -87,58 +94,38 @@ export default function PortfolioPage() {
     <PageShell size="wide" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">{t("portfolio.title")}</h1>
-          <p className="mt-2 text-sm text-slate-400">{th ? "สมุดรายการบนอุปกรณ์ · ต้นทุนเฉลี่ย · แยกตามสกุลเงิน" : "Local transaction ledger · average cost · reported by currency"}</p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t("portfolio.title")}</h1>
+          <p className="mt-2 text-sm text-muted">{th ? "สมุดรายการบนอุปกรณ์ · ต้นทุนเฉลี่ย · แยกตามสกุลเงิน" : "Local transaction ledger · average cost · reported by currency"}</p>
         </div>
         <button type="button" onClick={() => void refresh()} disabled={refreshing || !symbols.length} className="btn-premium">
+          <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
           {refreshing ? t("common.refreshing") : th ? "รีเฟรชราคา" : "Refresh quotes"}
         </button>
       </div>
 
-      <form onSubmit={submit} className={`${card} space-y-3`}>
-        <h2 className="font-semibold text-white">{th ? "เพิ่มรายการ" : "Add transaction"}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1 text-sm text-slate-300">{th ? "ประเภทรายการ" : "Transaction type"}
-            <select value={type} onChange={(event) => setType(event.target.value as TransactionType)} className={input}>{transactionTypes.map((item) => <option key={item} value={item}>{names[item]}</option>)}</select>
-          </label>
-          <label className="space-y-1 text-sm text-slate-300">{t("common.symbol")}
-            <input name="symbol" required={type !== "fee"} maxLength={21} placeholder="AAPL" className={input} />
-          </label>
-          <label className="space-y-1 text-sm text-slate-300">{t("common.currency")}
-            <input name="currency" required defaultValue="USD" minLength={3} maxLength={3} className={input} />
-          </label>
-          <label className="space-y-1 text-sm text-slate-300">{th ? "วันที่ทำรายการ" : "Transaction date"}
-            <input type="date" name="date" required defaultValue={new Date().toLocaleDateString("sv-SE")} className={input} />
-          </label>
-          {trade ? <>
-            <label className="space-y-1 text-sm text-slate-300">{t("portfolio.shares")}<input name="quantity" type="number" min="0" step="any" required className={input} /></label>
-            <label className="space-y-1 text-sm text-slate-300">{th ? "ราคาต่อหุ้น" : "Price per share"}<input name="price" type="number" min="0" step="any" required className={input} /></label>
-            <label className="space-y-1 text-sm text-slate-300">{th ? "ค่าธรรมเนียมรายการ" : "Transaction fee"}<input name="fee" type="number" min="0" step="any" className={input} /></label>
-          </> : <label className="space-y-1 text-sm text-slate-300">{th ? "จำนวนเงิน" : "Cash amount"}<input name="amount" type="number" min="0" step="any" required className={input} /></label>}
-          <label className="space-y-1 text-sm text-slate-300">{th ? "หมายเหตุ" : "Notes"}<input name="note" maxLength={500} className={input} /></label>
-        </div>
-        <button type="submit" className="btn-primary">{th ? "บันทึกรายการ" : "Save transaction"}</button>
-      </form>
-
-      {status.message && <p role="status" className="text-sm text-success">{status.message}</p>}
-      {status.error && <p role="alert" className="text-sm text-warning">{status.error}</p>}
-      {ledger.error && <p role="alert" className="text-sm text-warning">{th ? "ตรวจสอบประวัติรายการก่อนแสดงมูลค่า" : "Review the ledger before valuation."} {errorMessage(ledger.error.code)} ({ledger.error.row})</p>}
-
-      {currencies.length > 0 && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {currencies.length > 0 && <div className="grid gap-4">
         {currencies.map((total) => (
           <section key={total.currency} className={card}>
-            <h2 className="text-lg font-semibold text-white">{total.currency} {t("nav.portfolio")}</h2>
-            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Wallet className="text-accent" size={19} />{total.currency} {t("nav.portfolio")}</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+              <div>
+                <dt className="text-xs text-muted">{t("portfolio.marketValue")}</dt>
+                <dd className="mt-1 text-xl font-bold tracking-tight">
+                  {money(total.valued || !total.excluded ? total.comparableMarketValue : null, total.currency)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">{th ? "ผลตอบแทนรวม" : "Total P&L"}</dt>
+                <dd className={`mt-1 text-xl font-bold tracking-tight ${profitColor(total.totalReturn)}`}>{money(total.totalReturn, total.currency)}</dd>
+              </div>
               {[
-                [t("portfolio.cost"), total.cost],
-                [t("portfolio.marketValue"), total.valued || !total.excluded ? total.comparableMarketValue : null],
                 [t("portfolio.unrealized"), total.unrealized],
                 [th ? "กำไร/ขาดทุนที่รับรู้" : "Realized P&L", total.realized],
                 [th ? "เงินปันผล" : "Dividends", total.dividends],
                 [th ? "ค่าธรรมเนียมรวม" : "Total fees", total.fees],
-                [th ? "กระแสเงินสดสุทธิ" : "Net cash flow", total.cashFlow],
-                [th ? "ผลตอบแทนรวม" : "Total P&L", total.totalReturn]
-              ].map(([label, amount]) => <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-1 font-medium tabular-nums text-white">{money(amount as number | null, total.currency)}</dd></div>)}
+                [t("portfolio.cost"), total.cost],
+                [th ? "กระแสเงินสดสุทธิ" : "Net cash flow", total.cashFlow]
+              ].map(([label, amount]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 font-medium tabular-nums text-ink">{money(amount as number | null, total.currency)}</dd></div>)}
             </dl>
             {total.excluded > 0 && <p className="mt-3 text-xs text-warning">
               {th ? `ประเมินได้ ${total.valued} จาก ${total.valued + total.excluded} รายการ · ต้นทุนที่ใช้คำนวณ` : `${total.valued} of ${total.valued + total.excluded} positions valued · Comparable cost`} {money(total.comparableCost, total.currency)}
@@ -147,16 +134,58 @@ export default function PortfolioPage() {
         ))}
       </div>}
 
+      <form onSubmit={submit} className={`${card} space-y-3`}>
+        <h2 className="flex items-center gap-2 font-semibold"><CirclePlus size={18} className="text-accent" />{th ? "เพิ่มรายการ" : "Add transaction"}</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="space-y-1 text-sm text-secondary">{th ? "ประเภทรายการ" : "Transaction type"}
+            <select value={type} onChange={(event) => setType(event.target.value as TransactionType)} className={input}>{transactionTypes.map((item) => <option key={item} value={item}>{names[item]}</option>)}</select>
+          </label>
+          <label className="space-y-1 text-sm text-secondary">{t("common.symbol")}
+            <input name="symbol" required={type !== "fee"} maxLength={21} placeholder="AAPL" className={input} />
+          </label>
+          <label className="space-y-1 text-sm text-secondary">{t("common.currency")}
+            <input name="currency" required defaultValue="USD" minLength={3} maxLength={3} className={input} />
+          </label>
+          <label className="space-y-1 text-sm text-secondary">{th ? "วันที่ทำรายการ" : "Transaction date"}
+            <input type="date" name="date" required defaultValue={new Date().toLocaleDateString("sv-SE")} className={input} />
+          </label>
+          {trade ? <>
+            <label className="space-y-1 text-sm text-secondary">{t("portfolio.shares")}<input name="quantity" type="number" min="0" step="any" required className={input} /></label>
+            <label className="space-y-1 text-sm text-secondary">{th ? "ราคาต่อหุ้น" : "Price per share"}<input name="price" type="number" min="0" step="any" required className={input} /></label>
+            <label className="space-y-1 text-sm text-secondary">{th ? "ค่าธรรมเนียมรายการ" : "Transaction fee"}<input name="fee" type="number" min="0" step="any" className={input} /></label>
+          </> : <label className="space-y-1 text-sm text-secondary">{th ? "จำนวนเงิน" : "Cash amount"}<input name="amount" type="number" min="0" step="any" required className={input} /></label>}
+          <label className="space-y-1 text-sm text-secondary">{th ? "หมายเหตุ" : "Notes"}<input name="note" maxLength={500} className={input} /></label>
+        </div>
+        <button type="submit" className="btn-primary">{th ? "บันทึกรายการ" : "Save transaction"}</button>
+      </form>
+
+      {status.message && <p role="status" className="text-sm text-success">{status.message}</p>}
+      {status.error && <p role="alert" className="text-sm text-warning">{status.error}</p>}
+      {ledger.error && <p role="alert" className="text-sm text-warning">{th ? "ตรวจสอบประวัติรายการก่อนแสดงมูลค่า" : "Review the ledger before valuation."} {errorMessage(ledger.error.code)} ({ledger.error.row})</p>}
+
       <section className={card}>
-        <h2 className="font-semibold text-white">{th ? "สถานะการถือครอง" : "Holdings"}</h2>
-        {!holdings.length && !ledger.error && <p className="mt-2 text-sm text-slate-400">{t("portfolio.empty")}</p>}
-        <div className="mt-2 divide-y divide-white/[0.08]">
-          {holdings.map((row) => <details key={row.key} className="py-3">
-            <summary className="cursor-pointer text-sm text-slate-200">
-              <span className="font-semibold text-white">{row.symbol}</span> · {row.quantity.toLocaleString(dateLocale)} {th ? "หุ้น" : "shares"} · {row.allocation == null ? "—" : `${row.allocation.toFixed(1)}% ${row.currency}`}
-              <span className="ml-3 tabular-nums">{money(row.marketValue, row.currency)}</span>
+        <h2 className="font-semibold text-ink">{th ? "สถานะการถือครอง" : "Holdings"}</h2>
+        {!holdings.length && !ledger.error && <p className="mt-2 text-sm text-muted">{t("portfolio.empty")}</p>}
+        <div className="mt-2 divide-y divide-line">
+          {holdings.map((row) => <details key={row.key} className="group py-3">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm sm:gap-3">
+              <SymbolMark symbol={row.symbol} />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words font-semibold">{row.symbol}</span>
+                <span className="text-xs text-muted">{row.quantity.toLocaleString(dateLocale)} {th ? "หุ้น" : "shares"}</span>
+              </span>
+              <span className="text-right">
+                <span className="block font-semibold">{money(row.marketValue, row.currency)}</span>
+                {row.allocation != null && <span className="flex items-center justify-end gap-2 text-xs text-muted">
+                  <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-elevated sm:block">
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${row.allocation}%` }} />
+                  </span>
+                  {row.allocation.toFixed(1)}% {row.currency}
+                </span>}
+              </span>
+              <ChevronDown size={17} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
             </summary>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-secondary">
               <span>{t("portfolio.avgCost")} {money(row.cost / row.quantity, row.currency)}</span>
               <span>{t("portfolio.cost")} {money(row.cost, row.currency)}</span>
               <span>{t("portfolio.unrealized")} {money(row.pnl, row.currency)} {row.pnlPercent == null ? "" : `(${row.pnlPercent.toFixed(2)}%)`}</span>
@@ -169,12 +198,12 @@ export default function PortfolioPage() {
               : row.exclusion === "missing-quote" ? th ? "ไม่มีราคา" : "Quote unavailable" : th ? "ราคาไม่ถูกต้องหรือไม่มีสกุลเงิน" : "Invalid price or missing currency"}</p>}
           </details>)}
         </div>
-        {holdings.some((row) => row.allocation != null) && <p className="mt-2 text-xs text-slate-400">{th ? "สัดส่วนคำนวณจากสถานะที่มีราคาสกุลเงินตรงกัน" : "Allocation uses priced holdings in each currency."}</p>}
+        {holdings.some((row) => row.allocation != null) && <p className="mt-2 text-xs text-muted">{th ? "สัดส่วนคำนวณจากสถานะที่มีราคาสกุลเงินตรงกัน" : "Allocation uses priced holdings in each currency."}</p>}
       </section>
 
       <section className={`${card} space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold text-white">{th ? "สมุดรายการ" : "Transaction history"}</h2>
+          <h2 className="flex items-center gap-2 font-semibold"><History size={18} className="text-accent" />{th ? "สมุดรายการ" : "Transaction history"}</h2>
           <div className="flex flex-wrap gap-2">
             <button className="btn-premium" type="button" onClick={exportLedger}>{th ? "ส่งออก JSON" : "Export JSON"}</button>
             {!!transactions.length && <button className="btn-premium text-danger" type="button" onClick={() => {
@@ -182,17 +211,17 @@ export default function PortfolioPage() {
             }}>{t("compare.clearAll")}</button>}
           </div>
         </div>
-        <ul className="divide-y divide-white/[0.08]">
+        <ul className="divide-y divide-line">
           {transactions.map((raw, index) => {
             let item;
             try { item = readTransaction(raw); } catch { /* retain unrecognized rows for export or repair */ }
             return <li key={`${item?.id ?? "invalid"}:${index}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
               {item ? <>
-                <strong className="text-white">{item.symbol || item.currency}</strong>
-                <span className="text-slate-300">{names[item.type]}</span>
-                <span className="text-slate-300">{"quantity" in item ? `${item.quantity} × ${money(item.price, item.currency)}${item.fee ? ` + ${names.fee} ${money(item.fee, item.currency)}` : ""}` : money(item.amount, item.currency)}</span>
-                <time dateTime={item.date} className="text-xs text-slate-400">{new Date(item.date).toLocaleDateString(dateLocale, { timeZone: "UTC" })}</time>
-                {item.note && <span className="min-w-0 break-all text-slate-400">{item.note}</span>}
+                <strong className="text-ink">{item.symbol || item.currency}</strong>
+                <span className="text-secondary">{names[item.type]}</span>
+                <span className="text-secondary">{"quantity" in item ? `${item.quantity} × ${money(item.price, item.currency)}${item.fee ? ` + ${names.fee} ${money(item.fee, item.currency)}` : ""}` : money(item.amount, item.currency)}</span>
+                <time dateTime={item.date} className="text-xs text-muted">{new Date(item.date).toLocaleDateString(dateLocale, { timeZone: "UTC" })}</time>
+                {item.note && <span className="min-w-0 break-all text-muted">{item.note}</span>}
               </> : <span className="text-warning">{th ? "รายการที่ต้องตรวจสอบ" : "Unrecognized transaction"} {index + 1}</span>}
               <button type="button" className="ml-auto px-2 py-2 text-xs text-danger" onClick={() => {
                 try { removeTransaction(index); setStatus({}); } catch (reason) { setStatus({ error: errorMessage(reason instanceof Error ? reason.message : "") }); }
@@ -200,12 +229,12 @@ export default function PortfolioPage() {
             </li>;
           })}
         </ul>
-        <div className="flex flex-wrap items-end gap-3 border-t border-white/[0.08] pt-3">
-          <label className="min-w-0 text-sm text-slate-300">
+        <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
+          <label className="min-w-0 text-sm text-secondary">
             {th ? "ไฟล์สมุดรายการ JSON" : "Portfolio JSON file"}
             <input ref={fileInput} type="file" accept=".json,application/json" className={`mt-1 block ${input}`} onChange={(event) => setImportFile(event.target.files?.[0] ?? null)} />
           </label>
-          <label className="flex items-center gap-2 py-2 text-sm text-slate-300"><input type="checkbox" checked={replace} onChange={(event) => setReplace(event.target.checked)} />{th ? "แทนที่รายการเดิม" : "Replace existing ledger"}</label>
+          <label className="flex items-center gap-2 py-2 text-sm text-secondary"><input type="checkbox" checked={replace} onChange={(event) => setReplace(event.target.checked)} />{th ? "แทนที่รายการเดิม" : "Replace existing ledger"}</label>
           <button type="button" className="btn-premium" disabled={!importFile} onClick={() => void importLedger()}>{th ? "นำเข้า JSON" : "Import JSON"}</button>
         </div>
       </section>

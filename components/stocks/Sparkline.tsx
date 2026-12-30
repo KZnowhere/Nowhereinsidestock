@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { AreaChart, Area, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, ResponsiveContainer, YAxis } from "recharts";
 
 type SparklineProps = {
   data: number[];
@@ -11,7 +11,7 @@ type SparklineProps = {
 export function Sparkline({ data, positive }: SparklineProps) {
   const uid = useId();
   const chartData = data.map((v) => ({ v }));
-  const color = positive ? "#43E67B" : "#F87171";
+  const color = positive ? "rgb(var(--success))" : "rgb(var(--danger))";
 
   if (data.length < 3) return null;
 
@@ -19,6 +19,7 @@ export function Sparkline({ data, positive }: SparklineProps) {
     <div className="h-10 w-full" aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={chartData} margin={{ top: 2, right: 0, bottom: 2, left: 0 }}>
+          <YAxis hide domain={["dataMin", "dataMax"]} />
           <defs>
             <linearGradient id={uid} x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor={color} stopOpacity={0.28} />

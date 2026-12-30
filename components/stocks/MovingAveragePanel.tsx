@@ -6,17 +6,17 @@ import type { MovingAverages, MovingAverageStatus } from "@/lib/types/market";
 type AverageItem = { label: "MA20" | "MA50" | "MA200"; value: number | null; status: MovingAverageStatus };
 
 const statusTone: Record<MovingAverageStatus, string> = {
-  above: "border-emerald-400/30 bg-emerald-500/15 text-emerald-200",
-  below: "border-rose-400/30 bg-rose-500/15 text-rose-200",
-  neutral: "border-slate-400/30 bg-slate-500/15 text-slate-200",
-  insufficient: "border-amber-400/30 bg-amber-500/15 text-amber-100"
+  above: "border-emerald-400/30 bg-emerald-500/15 text-success",
+  below: "border-rose-400/30 bg-rose-500/15 text-danger",
+  neutral: "border-slate-400/30 bg-slate-500/15 text-ink",
+  insufficient: "border-amber-400/30 bg-amber-500/15 text-warning"
 };
 
 const crossSignalTone: Record<MovingAverages["crossSignal"], string> = {
-  golden_cross: "border-emerald-400/40 bg-emerald-500/20 text-emerald-100",
-  death_cross: "border-rose-400/40 bg-rose-500/20 text-rose-100",
-  none: "border-slate-400/30 bg-slate-500/15 text-slate-200",
-  insufficient: "border-amber-400/30 bg-amber-500/15 text-amber-100"
+  golden_cross: "border-emerald-400/40 bg-emerald-500/20 text-success",
+  death_cross: "border-rose-400/40 bg-rose-500/20 text-danger",
+  none: "border-slate-400/30 bg-slate-500/15 text-ink",
+  insufficient: "border-amber-400/30 bg-amber-500/15 text-warning"
 };
 
 export function MovingAveragePanel({ movingAverages }: { movingAverages: MovingAverages }) {
@@ -56,31 +56,31 @@ export function MovingAveragePanel({ movingAverages }: { movingAverages: MovingA
   };
 
   return (
-    <section className="border border-white/[0.08] bg-surface w-full max-w-full min-w-0 overflow-hidden rounded-3xl p-4 sm:p-5">
+    <section className="border border-line bg-surface w-full max-w-full min-w-0 overflow-hidden rounded-xl p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{th ? "การวิเคราะห์ทางเทคนิค" : "Technical Analysis"}</p>
-          <h2 className="mt-1 text-xl font-bold text-white">{th ? "ระบบค่าเฉลี่ยเคลื่อนที่" : "Moving Average System"}</h2>
-          <p className="mt-1 text-sm text-slate-300">{th ? "วิเคราะห์ตำแหน่งราคาปัจจุบันเทียบกับ MA20, MA50 และ MA200" : "Compare current price with MA20, MA50, and MA200."}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-muted">{th ? "การวิเคราะห์ทางเทคนิค" : "Technical Analysis"}</p>
+          <h2 className="mt-1 text-xl font-bold text-ink">{th ? "ระบบค่าเฉลี่ยเคลื่อนที่" : "Moving Average System"}</h2>
+          <p className="mt-1 text-sm text-secondary">{th ? "วิเคราะห์ตำแหน่งราคาปัจจุบันเทียบกับ MA20, MA50 และ MA200" : "Compare current price with MA20, MA50, and MA200."}</p>
         </div>
         <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${crossSignalTone[movingAverages.crossSignal]}`}>{crossSignalLabel[movingAverages.crossSignal]}</span>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         {items.map((item) => (
-          <article key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold text-white">{item.label}</h3><span className={`rounded-full border px-2 py-0.5 text-xs ${statusTone[item.status]}`}>{statusLabel[item.status]}</span></div>
-            <p className="mt-3 text-2xl font-bold text-white">{formatAverage(item.value)}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-300">{getExplanation(item)}</p>
+          <article key={item.label} className="rounded-2xl border border-line bg-elevated p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold text-ink">{item.label}</h3><span className={`rounded-full border px-2 py-0.5 text-xs ${statusTone[item.status]}`}>{statusLabel[item.status]}</span></div>
+            <p className="mt-3 text-2xl font-bold text-ink">{formatAverage(item.value)}</p>
+            <p className="mt-2 text-sm leading-6 text-secondary">{getExplanation(item)}</p>
           </article>
         ))}
       </div>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4">
-        <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-3 py-1 text-xs font-semibold ${crossSignalTone[movingAverages.crossSignal]}`}>{crossSignalLabel[movingAverages.crossSignal]}</span><p className="text-sm text-slate-300">{getCrossExplanation(movingAverages.crossSignal)}</p></div>
+      <div className="mt-4 rounded-2xl border border-line bg-elevated p-4">
+        <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-3 py-1 text-xs font-semibold ${crossSignalTone[movingAverages.crossSignal]}`}>{crossSignalLabel[movingAverages.crossSignal]}</span><p className="text-sm text-secondary">{getCrossExplanation(movingAverages.crossSignal)}</p></div>
       </div>
 
-      <p className="mt-4 text-xs leading-5 text-slate-400">{th ? "สัญญาณ Moving Average อ้างอิงข้อมูลย้อนหลังและไม่รับประกันผลลัพธ์ในอนาคต" : "Moving-average signals are based on historical data and do not guarantee future outcomes."}</p>
+      <p className="mt-4 text-xs leading-5 text-muted">{th ? "สัญญาณ Moving Average อ้างอิงข้อมูลย้อนหลังและไม่รับประกันผลลัพธ์ในอนาคต" : "Moving-average signals are based on historical data and do not guarantee future outcomes."}</p>
     </section>
   );
 }

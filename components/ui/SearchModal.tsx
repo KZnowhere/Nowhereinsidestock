@@ -43,11 +43,11 @@ export function SearchModal() {
   return <dialog ref={ref} aria-labelledby={title}
     onCancel={(event) => { event.preventDefault(); close(); }}
     onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-    className="mt-[8dvh] max-h-[84dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-accent/20 bg-surface text-white shadow-elevated backdrop:bg-black/75">
-    <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3 sm:px-5">
+    className="mt-[8dvh] max-h-[84dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-accent/20 bg-surface text-ink shadow-elevated backdrop:bg-black/55">
+    <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
       <Search aria-hidden="true" className="text-accent" size={18} />
-      <h2 id={title} className="text-base font-semibold text-white">{t("search.title")}</h2>
-      <button type="button" onClick={close} aria-label={t("common.close")} className="ml-auto flex size-10 items-center justify-center rounded-lg border border-white/[0.08] text-slate-400 hover:text-white"><X size={16} /></button>
+      <h2 id={title} className="text-base font-semibold text-ink">{t("search.title")}</h2>
+      <button type="button" onClick={close} aria-label={t("common.close")} className="ml-auto flex size-10 items-center justify-center rounded-lg border border-line text-muted hover:text-ink"><X size={16} /></button>
     </div>
     <div className="p-4 sm:p-5">
       <RealtimeStockSearch placeholder={t("search.placeholder")} mode="navigate" layout="inline" maxResults={12} onSelect={close} />

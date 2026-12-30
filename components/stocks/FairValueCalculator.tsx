@@ -107,45 +107,46 @@ export function FairValueCalculator({ symbol, currentPrice, metrics, currency = 
         ? (th ? "ราคาตลาดสูงกว่าค่าประเมินตามสมมติฐานนี้ ควรศึกษาปัจจัยอื่นเพิ่มเติม" : "Market price is above this assumption-based estimate; investigate further.")
         : (th ? "ราคาตลาดใกล้ค่าประเมินตามสมมติฐานนี้" : "Market price is near this assumption-based estimate.");
 
+  const Heading = symbol ? "h2" : "h1";
   return (
-    <section id="valuation" className="border border-white/[0.08] bg-surface w-full max-w-full min-w-0 overflow-hidden rounded-3xl p-4 sm:p-6">
+    <section id="valuation" className="panel w-full p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div><p className="section-kicker">{t("fairValue.eyebrow")}</p><h2 className="mt-1 text-2xl font-bold text-white">{t("fairValue.title")}{symbol ? `: ${symbol}` : ""}</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("fairValue.description")} ({currency})</p></div>
-        <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-100">{th ? "เพื่อการศึกษา ไม่ใช่คำแนะนำลงทุน" : "Educational, not investment advice"}</span>
+        <div><p className="section-kicker">{t("fairValue.eyebrow")}</p><Heading className="mt-1 text-2xl font-bold text-ink">{t("fairValue.title")}{symbol ? ` · ${symbol}` : ""}</Heading><p className="mt-2 max-w-3xl text-sm leading-6 text-secondary">{t("fairValue.description")} ({currency})</p></div>
+        <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-medium text-warning">{th ? "เพื่อการศึกษา ไม่ใช่คำแนะนำลงทุน" : "Educational, not investment advice"}</span>
       </div>
 
-      <p className="mt-3 text-xs text-slate-400">{th ? "ใช้สกุลเงินเดียวกันสำหรับราคา กำไร มูลค่าทางบัญชี และเงินปันผล" : "Use the same currency for price, earnings, book value, and dividends."}
+      <p className="mt-3 text-xs text-muted">{th ? "ใช้สกุลเงินเดียวกันสำหรับราคา กำไร มูลค่าทางบัญชี และเงินปันผล" : "Use the same currency for price, earnings, book value, and dividends."}
         {dataRetrievedAt && <> · {th ? "ข้อมูลตั้งต้นจาก Yahoo ณ เวลาดึง" : "Yahoo starting inputs retrieved"} {date(dataRetrievedAt)}</>}
         {marketTime && <> · {th ? "เวลาราคาตลาด" : "Market quote time"} {date(marketTime)}</>}
       </p>
-      {method === "ddm" && metrics?.dividendRate != null && <p className="mt-2 text-xs text-slate-400">{th ? "อัตราปันผลรายปีที่ผู้ให้ข้อมูลรายงาน" : "Provider-reported annual dividend amount"} {formatMarketCurrency(metrics.dividendRate, currency)}</p>}
+      {method === "ddm" && metrics?.dividendRate != null && <p className="mt-2 text-xs text-muted">{th ? "อัตราปันผลรายปีที่ผู้ให้ข้อมูลรายงาน" : "Provider-reported annual dividend amount"} {formatMarketCurrency(metrics.dividendRate, currency)}</p>}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <label className="block text-sm font-medium text-slate-200" htmlFor="valuation-method">{th ? "เลือกสูตร" : "Formula selector"}</label>
-          <select id="valuation-method" value={method} onChange={(event) => setMethod(event.target.value as ValuationMethod)} className="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm text-white outline-none transition focus:border-accent/70">
+        <div className="space-y-4 rounded-2xl border border-line bg-elevated p-4">
+          <label className="block text-sm font-medium text-ink" htmlFor="valuation-method">{th ? "เลือกสูตร" : "Formula selector"}</label>
+          <select id="valuation-method" value={method} onChange={(event) => setMethod(event.target.value as ValuationMethod)} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-accent/70">
             {(Object.keys(methods) as ValuationMethod[]).map((key) => <option key={key} value={key}>{methods[key].label}</option>)}
           </select>
-          <div className="rounded-xl border border-accent/20 bg-accent/10 p-3"><p className="text-sm font-semibold text-accent">{methods[method].formula}</p><p className="mt-1 text-sm leading-6 text-slate-300">{methods[method].explanation}</p></div>
+          <div className="rounded-xl border border-accent/20 bg-accent/10 p-3"><p className="text-sm font-semibold text-accent">{methods[method].formula}</p><p className="mt-1 text-sm leading-6 text-secondary">{methods[method].explanation}</p></div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {METHOD_FIELDS[method].map((field) => (
               <div key={field} className="space-y-1.5">
-                <label className="block text-sm font-medium text-slate-200" htmlFor={`valuation-${field}`}>{labels[field]}</label>
-                <input id={`valuation-${field}`} inputMode="decimal" type="number" step="any" value={values[field]} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none transition focus:border-accent/70" placeholder={th ? "กรอกตัวเลข" : "Enter a number"} />
-                {result.errors[field] ? <p className="text-xs text-rose-200">{errorText(result.errors[field]!)}</p> : <p className="text-xs text-slate-400">{helpers[field]}</p>}
+                <label className="block text-sm font-medium text-ink" htmlFor={`valuation-${field}`}>{labels[field]}</label>
+                <input id={`valuation-${field}`} inputMode="decimal" type="number" step="any" value={values[field]} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-accent/70" placeholder={th ? "กรอกตัวเลข" : "Enter a number"} />
+                {result.errors[field] ? <p className="text-xs text-danger">{errorText(result.errors[field]!)}</p> : <p className="text-xs text-muted">{helpers[field]}</p>}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4">
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4"><p className="text-sm text-slate-400">{t("fairValue.estimate")}</p><p className="mt-1 text-3xl font-extrabold text-white">{formatMarketCurrency(result.fairValue, currency)}</p></div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4"><p className="text-sm text-slate-400">{t("fairValue.currentPrice")}</p><p className="mt-1 text-3xl font-extrabold text-white">{formatMarketCurrency(currentPrice, currency)}</p></div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4"><p className="text-sm text-slate-400">{t("fairValue.upside")}</p><p className={`mt-1 text-3xl font-extrabold ${differencePercent != null && differencePercent >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{differencePercent == null ? "—" : `${differencePercent >= 0 ? "+" : ""}${differencePercent.toFixed(2)}%`}</p><p className="mt-2 text-sm leading-6 text-slate-300">{marketComparison}</p></div>
-          {sensitivity.length > 0 && <p className="text-sm text-slate-300">
+        <div className="space-y-3 rounded-2xl border border-line bg-elevated p-4">
+          <div className="rounded-xl border border-line bg-surface p-4"><p className="text-sm text-muted">{t("fairValue.estimate")}</p><p className="mt-1 break-words text-2xl font-bold text-ink">{formatMarketCurrency(result.fairValue, currency)}</p></div>
+          <div className="rounded-xl border border-line bg-surface p-4"><p className="text-sm text-muted">{t("fairValue.currentPrice")}</p><p className="mt-1 break-words text-2xl font-bold text-ink">{formatMarketCurrency(currentPrice, currency)}</p></div>
+          <div className="rounded-xl border border-line bg-surface p-4"><p className="text-sm text-muted">{t("fairValue.upside")}</p><p className={`mt-1 break-words text-2xl font-bold ${differencePercent != null && differencePercent >= 0 ? "text-success" : "text-danger"}`}>{differencePercent == null ? "—" : `${differencePercent >= 0 ? "+" : ""}${differencePercent.toFixed(2)}%`}</p><p className="mt-2 text-sm leading-6 text-secondary">{marketComparison}</p></div>
+          {sensitivity.length > 0 && <p className="text-sm text-secondary">
             {method === "ddm" ? th ? "ผลตอบแทนที่ต้องการ ±1 จุดเปอร์เซ็นต์" : "Required return ±1 percentage point"
               : method === "pe" ? th ? "P/E เป้าหมาย ±10%" : "Target P/E ±10%" : "EPS ±10%"} · {sensitivity.map((value) => formatMarketCurrency(value, currency)).join(" / ")}
           </p>}
-          <div className="rounded-xl border border-amber-300/20 bg-amber-300/10 p-3 text-sm leading-6 text-amber-50">{th ? "ผลลัพธ์ขึ้นอยู่กับสมมติฐาน ควรพิจารณางบการเงิน ความเสี่ยง สภาพคล่อง และบริบทธุรกิจร่วมด้วย" : "Results depend on your assumptions. Consider financial statements, risk, liquidity, and business context as well."}</div>
+          <div className="rounded-xl border border-amber-300/20 bg-amber-300/10 p-3 text-sm leading-6 text-warning">{th ? "ผลลัพธ์ขึ้นอยู่กับสมมติฐาน ควรพิจารณางบการเงิน ความเสี่ยง สภาพคล่อง และบริบทธุรกิจร่วมด้วย" : "Results depend on your assumptions. Consider financial statements, risk, liquidity, and business context as well."}</div>
         </div>
       </div>
     </section>

@@ -101,13 +101,13 @@ function QuoteHeader({ data, onRefresh, refreshing }: StockDetailPreviewTabsProp
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="section-kicker">{data.symbol} · {data.exchange ?? "—"}</p>
-          <h1 className="mt-1.5 break-words text-2xl font-bold text-white sm:text-3xl">{data.name ?? data.symbol}</h1>
-          <div className="mt-3 flex items-baseline gap-3"><p className="text-3xl font-bold tabular-nums text-white sm:text-4xl">{formatMarketCurrency(data.latestPrice, currency)}</p><p className={`text-base font-semibold tabular-nums ${positive ? "text-success" : "text-danger"}`}>{formatPercent(data.changePercent)}</p></div>
+          <h1 className="mt-1.5 break-words text-2xl font-bold text-ink sm:text-3xl">{data.name ?? data.symbol}</h1>
+          <div className="mt-3 flex flex-wrap items-baseline gap-3"><p className="break-words text-3xl font-bold tabular-nums text-ink sm:text-4xl">{formatMarketCurrency(data.latestPrice, currency)}</p><p className={`text-base font-semibold tabular-nums ${positive ? "text-success" : "text-danger"}`}>{formatPercent(data.changePercent)}</p></div>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end sm:gap-2">
-          <div className="flex gap-2">{onRefresh ? <button onClick={onRefresh} className="btn-premium text-xs" disabled={refreshing} type="button">{refreshing ? t("common.refreshing") : t("common.refresh")}</button> : null}<FavoriteButton stock={{ symbol: data.symbol, name: data.name, exchange: data.exchange, price: data.latestPrice, changePercent: data.changePercent ?? undefined }} /></div>
-          <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${data.insight.trend === "bullish" ? "border-success/25 bg-success/10 text-success" : data.insight.trend === "bearish" ? "border-danger/25 bg-danger/10 text-danger" : "border-white/[0.08] bg-white/[0.04] text-slate-400"}`}>{trendLabel(locale, data.insight.trend)}</span>
-          <p className="text-xs text-slate-600">{t("common.updated", { time: new Date(data.lastUpdated).toLocaleString(locale === "th" ? "th-TH" : "en-US") })}</p>
+          <div className="flex flex-wrap gap-2">{onRefresh ? <button onClick={onRefresh} className="btn-premium text-xs" disabled={refreshing} type="button">{refreshing ? t("common.refreshing") : t("common.refresh")}</button> : null}<FavoriteButton stock={{ symbol: data.symbol, name: data.name, exchange: data.exchange, price: data.latestPrice, changePercent: data.changePercent ?? undefined }} /></div>
+          <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${data.insight.trend === "bullish" ? "border-success/25 bg-success/10 text-success" : data.insight.trend === "bearish" ? "border-danger/25 bg-danger/10 text-danger" : "border-line bg-elevated text-muted"}`}>{trendLabel(locale, data.insight.trend)}</span>
+          <p className="text-xs text-muted">{t("common.updated", { time: new Date(data.lastUpdated).toLocaleString(locale === "th" ? "th-TH" : "en-US") })}</p>
         </div>
       </div>
       {(data.freshness.stale || data.historyStale || data.unavailable.length > 0) && <p role="status" className="text-sm text-warning">
@@ -117,7 +117,7 @@ function QuoteHeader({ data, onRefresh, refreshing }: StockDetailPreviewTabsProp
             ? locale === "th" ? "กำลังแสดงข้อมูลตลาดล่าสุดที่มี" : "Showing the last available market snapshot."
             : locale === "th" ? "ข้อมูลกราฟหรือข้อมูลพื้นฐานบางส่วนไม่พร้อมใช้งาน" : "Some chart or fundamental data is unavailable."}
       </p>}
-      {data.freshness.marketState && <p className="text-xs text-slate-500">{locale === "th" ? "สถานะตลาดจากผู้ให้ข้อมูล" : "Provider market session"} · {data.freshness.marketState} · {locale === "th" ? "อายุแคชขณะเรียกข้อมูล" : "Cache age at retrieval"} {data.freshness.ageSeconds}s</p>}
+      {data.freshness.marketState && <p className="text-xs text-muted">{locale === "th" ? "สถานะตลาดจากผู้ให้ข้อมูล" : "Provider market session"} · {data.freshness.marketState} · {locale === "th" ? "อายุแคชขณะเรียกข้อมูล" : "Cache age at retrieval"} {data.freshness.ageSeconds}s</p>}
     </SectionCard>
   );
 }
@@ -126,8 +126,8 @@ function SignalsPanel({ data }: StockDetailPreviewTabsProps) {
   const { locale, t } = useI18n();
   return (
     <SectionCard className="w-full space-y-5">
-      <div><p className="section-kicker">{t("stock.signals")}</p><h2 className="mt-1.5 text-xl font-bold text-white">{t("stock.indicatorsTitle")}</h2><p className="mt-1.5 text-sm text-slate-500">{t("stock.indicatorsDesc")}</p></div>
-      <p className="text-xs text-slate-400">{locale === "th" ? "จากรอบซื้อขายรายวันที่ปิดแล้ว" : "Completed daily sessions"} · {data.analytics.asOf ?? "—"}</p>
+      <div><p className="section-kicker">{t("stock.signals")}</p><h2 className="mt-1.5 text-xl font-bold text-ink">{t("stock.indicatorsTitle")}</h2><p className="mt-1.5 text-sm text-muted">{t("stock.indicatorsDesc")}</p></div>
+      <p className="text-xs text-muted">{locale === "th" ? "จากรอบซื้อขายรายวันที่ปิดแล้ว" : "Completed daily sessions"} · {data.analytics.asOf ?? "—"}</p>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         <InsightCard label={t("common.trend")} value={trendLabel(locale, data.insight.trend)} tone={getTrendTone(data)} />
         <InsightCard label={t("stock.momentum")} value={momentumLabel(locale, data.insight.momentum)} tone="neutral" />
@@ -157,7 +157,7 @@ export function StockDetailPreviewTabs({ data, onRefresh, refreshing = false }: 
   return (
     <section className="w-full max-w-full min-w-0 space-y-3">
       <QuoteHeader data={data} onRefresh={onRefresh} refreshing={refreshing} />
-      <div className="rounded-xl border border-white/[0.08] bg-surface p-1.5">
+      <div className="rounded-xl border border-line bg-surface p-1.5">
         <div className="relative">
           <div aria-label={t("stock.overview")} className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap" role="tablist">
             {tabs.map((tab, index) => {

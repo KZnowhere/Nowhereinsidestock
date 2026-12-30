@@ -19,30 +19,30 @@ export function CompareCorrelationMatrix({ series }: { series: CompareSeries[] }
   };
 
   return (
-    <section className="rounded-3xl border border-white/[0.08] bg-surface p-4 sm:p-5">
+    <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div>
         <p className="section-kicker">{locale === "th" ? "การกระจายความเสี่ยง" : "Diversification"}</p>
-        <h2 className="mt-1.5 text-xl font-bold text-white">{t("compare.correlation")}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{t("compare.correlationDesc")}</p>
+        <h2 className="mt-1.5 text-xl font-bold text-ink">{t("compare.correlation")}</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{t("compare.correlationDesc")}</p>
       </div>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-white/[0.08]">
+      <div role="region" aria-label={locale === "th" ? "ค่าสหสัมพันธ์" : "Correlations"} tabIndex={0} className="mt-4 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[520px] text-center text-sm">
-          <thead className="bg-elevated text-xs uppercase tracking-wider text-slate-500"><tr><th className="p-3 text-left">{t("common.symbol")}</th>{series.map((item) => <th key={item.symbol} className="p-3">{item.symbol}</th>)}</tr></thead>
-          <tbody className="divide-y divide-white/[0.06]">
+          <thead className="bg-elevated text-xs uppercase tracking-wider text-muted"><tr><th className="p-3 text-left">{t("common.symbol")}</th>{series.map((item) => <th key={item.symbol} className="p-3">{item.symbol}</th>)}</tr></thead>
+          <tbody className="divide-y divide-line">
             {matrix.map((row) => (
               <tr key={row.symbol}>
-                <th className="p-3 text-left font-semibold text-white">{row.symbol}</th>
+                <th className="p-3 text-left font-semibold text-ink">{row.symbol}</th>
                 {series.map((column) => {
                   const value = row.values[column.symbol];
                   const samples = row.samples[column.symbol];
-                  return <td key={column.symbol} className="p-3 text-slate-300" title={describe(value)}>{value == null ? "—" : value.toFixed(3)} <span className="block text-xs text-slate-500">n={samples}</span></td>;
+                  return <td key={column.symbol} className="p-3 text-secondary" title={describe(value)}>{value == null ? "—" : value.toFixed(3)} <span className="block text-xs text-muted">n={samples}</span></td>;
                 })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-600">{locale === "th" ? "แต่ละคู่ใช้ผลตอบแทนระหว่างวันซื้อขายร่วมที่ต่อเนื่องกัน n คือจำนวนช่วงที่ตรงกัน ค่าสหสัมพันธ์ย้อนหลังอาจเปลี่ยนแปลงได้" : "Each pair uses returns between consecutive shared dates. n is the number of matched return intervals. Historical correlation can change."}</p>
+      <p className="mt-3 text-xs text-muted">{locale === "th" ? "แต่ละคู่ใช้ผลตอบแทนระหว่างวันซื้อขายร่วมที่ต่อเนื่องกัน n คือจำนวนช่วงที่ตรงกัน ค่าสหสัมพันธ์ย้อนหลังอาจเปลี่ยนแปลงได้" : "Each pair uses returns between consecutive shared dates. n is the number of matched return intervals. Historical correlation can change."}</p>
     </section>
   );
 }

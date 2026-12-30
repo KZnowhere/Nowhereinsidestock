@@ -1,28 +1,24 @@
 import type { Config } from "tailwindcss";
 
+const tone = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
-  darkMode: ["class"],
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#0A0907",
-        surface: "#11100D",
-        elevated: "#181611",
-        panel: "#15120E",
-        line: "#2A2418",
-        accent: "#D6B36A",
-        success: "#5EC99A",
-        danger: "#E47777",
-        warning: "#E7B85F"
+        bg: tone("bg"), surface: tone("surface"), elevated: tone("elevated"), line: tone("line"),
+        ink: tone("ink"), secondary: tone("secondary"), muted: tone("muted"),
+        accent: tone("accent"), brand: tone("brand"), success: tone("success"),
+        danger: tone("danger"), warning: tone("warning")
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+        sans: ["Inter Variable", "Noto Sans Thai Variable", "system-ui", "sans-serif"]
       },
       boxShadow: {
-        card: "0 1px 0 rgba(255,255,255,0.035) inset, 0 14px 38px rgba(0,0,0,0.28)",
-        elevated: "0 1px 0 rgba(255,255,255,0.05) inset, 0 24px 70px rgba(0,0,0,0.48)",
-        glass: "0 18px 56px rgba(0,0,0,.38)"
+        card: "0 2px 4px rgb(16 30 69 / 0.025)",
+        elevated: "0 14px 46px rgb(9 21 44 / 0.14)"
       }
     }
   },
