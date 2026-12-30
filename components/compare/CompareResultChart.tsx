@@ -7,7 +7,7 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { formatMarketCurrency } from "@/lib/format/market";
 
-const COLORS = ["#d6b36a", "#b0a5ce", "#da8d86", "#75b39b"];
+const COLORS = ["rgb(var(--accent))", "rgb(var(--orange))", "rgb(var(--pink))", "rgb(var(--success))"];
 
 export function CompareResultChart({ series }: { series: CompareSeries[] }) {
   const { locale } = useI18n();
@@ -28,17 +28,17 @@ export function CompareResultChart({ series }: { series: CompareSeries[] }) {
     <SectionCard className="w-full">
       <div className="mb-4">
         <p className="section-kicker">{locale === "th" ? "กราฟผลลัพธ์" : "Result chart"}</p>
-        <h2 className="mt-2 text-2xl font-semibold text-white">{locale === "th" ? "ผลการเคลื่อนไหวแบบปรับฐาน" : "Normalized performance"}</h2>
-        <p className="mt-1 text-sm text-slate-500">{locale === "th" ? "ฐาน 100 ณ วันซื้อขายร่วมวันแรก · ผลตอบแทนในสกุลเงินท้องถิ่น" : "Base 100 on the first shared trading date · returns in local currency"}</p>
+        <h2 className="mt-2 text-2xl font-semibold text-ink">{locale === "th" ? "ผลการเคลื่อนไหวแบบปรับฐาน" : "Normalized performance"}</h2>
+        <p className="mt-1 text-sm text-muted">{locale === "th" ? "ฐาน 100 ณ วันซื้อขายร่วมวันแรก · ผลตอบแทนในสกุลเงินท้องถิ่น" : "Base 100 on the first shared trading date · returns in local currency"}</p>
       </div>
       <div className="h-[300px] w-full min-w-0 sm:h-[420px]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-            <XAxis dataKey="date" tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={28} />
-            <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} axisLine={false} width={42} />
+            <CartesianGrid stroke="rgb(var(--line))" vertical={false} />
+            <XAxis dataKey="date" tick={{ fill: "rgb(var(--muted))", fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={28} />
+            <YAxis tick={{ fill: "rgb(var(--muted))", fontSize: 11 }} tickLine={false} axisLine={false} width={42} />
             <Tooltip
-              contentStyle={{ background: "rgba(8,8,10,0.94)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 16 }}
+              contentStyle={{ background: "rgb(var(--surface))", border: "1px solid rgb(var(--line))", borderRadius: 16 }}
               formatter={(value, name, item) => {
                 const symbol = String(name);
                 const normalized = Number(value).toFixed(2);

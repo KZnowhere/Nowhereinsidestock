@@ -161,7 +161,7 @@ test("production HTTP routes reject invalid inputs and keep the background worke
   expect(worker.status()).toBe(404);
 });
 
-test("dashboard defers market requests until the quote charts are opened", async ({ page }) => {
+test("dashboard defers individual stock quote requests until the quote charts are opened", async ({ page }) => {
   const market = await mockMarket(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");

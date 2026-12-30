@@ -1,4 +1,7 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/noto-sans-thai";
 import "./globals.css";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -50,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
   const t = createTranslator(locale);
+  const dark = (await cookies()).get("nis-theme")?.value === "dark";
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -63,14 +67,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang={locale} className="dark">
-      <body className="min-h-screen overflow-x-hidden">
+    <html lang={locale} className={dark ? "dark" : undefined}>
+      <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <I18nProvider initialLocale={locale}>
-          <div className="flex min-h-screen flex-col overflow-x-hidden">
-            <Header />
+          <div className="workspace-frame">
+            <Header initialDark={dark} />
             <AlertMonitor />
-            <div className="flex-1 overflow-x-hidden pb-20 md:pb-0">{children}</div>
+            <div className="min-w-0 flex-1">{children}</div>
             <Footer />
           </div>
           <BottomNav />

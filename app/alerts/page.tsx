@@ -8,7 +8,7 @@ import { formatMarketCurrency } from "@/lib/format/market";
 import { isPriceAlert, isRsiAlert, type AlertType } from "@/lib/alerts/evaluate";
 import { useAlertStore } from "@/store/alert-store";
 
-const input = "w-full min-w-0 rounded-xl border border-white/10 bg-elevated px-3 py-2 text-sm text-white";
+const input = "w-full min-w-0 rounded-xl border border-line bg-elevated px-3 py-2 text-sm text-ink";
 
 export default function AlertsPage() {
   const alerts = useAlertStore((state) => state.alerts);
@@ -58,30 +58,30 @@ export default function AlertsPage() {
   return <PageShell size="wide" className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">{t("alerts.title")}</h1>
-        <p className="mt-2 text-sm text-slate-400">{th
+        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t("alerts.title")}</h1>
+        <p className="mt-2 text-sm text-muted">{th
           ? "ติดตามบนอุปกรณ์เมื่อหน้าเว็บแสดงอยู่ การแจ้งเตือนบนหน้านี้ไม่ซิงก์กับตัวติดตามเบื้องหลังและยังไม่ส่งผ่านอีเมลหรือพุช"
           : "These alerts monitor while the workspace is visible. They stay on this device. Background monitoring, email, and push are off for these alerts."}</p>
       </div>
       <button type="button" onClick={requestCheck} disabled={!alerts.some((alert) => alert.enabled)} className="btn-premium">{t("alerts.refresh")}</button>
     </div>
 
-    <form onSubmit={submit} className="grid items-end gap-3 rounded-2xl border border-white/[0.08] bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="space-y-1 text-sm text-slate-300">{t("alerts.symbol")}<input name="symbol" maxLength={21} required className={input} placeholder="AAPL" /></label>
-      <label className="space-y-1 text-sm text-slate-300">{t("alerts.condition")}
+    <form onSubmit={submit} className="grid items-end gap-3 panel p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="space-y-1 text-sm text-secondary">{t("alerts.symbol")}<input name="symbol" maxLength={21} required className={input} placeholder="AAPL" /></label>
+      <label className="space-y-1 text-sm text-secondary">{t("alerts.condition")}
         <select value={type} onChange={(event) => setType(event.target.value as AlertType)} className={input}>
           {Object.entries(alertLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      {(isPriceAlert(type) || isRsiAlert(type)) && <label className="space-y-1 text-sm text-slate-300">{t("alerts.target")}
+      {(isPriceAlert(type) || isRsiAlert(type)) && <label className="space-y-1 text-sm text-secondary">{t("alerts.target")}
         <input key={type} name="threshold" type="number" min="0" max={isRsiAlert(type) ? 100 : undefined} step="any" required className={input} />
       </label>}
       <button type="submit" className="btn-primary justify-center">{t("alerts.add")}</button>
       {error && <p role="alert" className="col-span-full text-sm text-warning">{error}</p>}
     </form>
 
-    <section className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-surface px-4">
-      {alerts.length === 0 && <p className="py-6 text-sm text-slate-400">{t("alerts.empty")}</p>}
+    <section className="divide-y divide-line panel px-4">
+      {alerts.length === 0 && <p className="py-6 text-sm text-muted">{t("alerts.empty")}</p>}
       {alerts.map((alert) => {
         const evaluation = alert.evaluation;
         const value = evaluation?.value;
@@ -92,14 +92,14 @@ export default function AlertsPage() {
                 : th ? "รอตรวจครั้งแรก" : "Awaiting first check";
         return <article key={alert.id} className="grid items-start gap-3 py-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
           <div>
-            <Link className="font-semibold text-white hover:text-accent" href={`/stocks/${encodeURIComponent(alert.symbol)}`}>{alert.symbol}</Link>
-            <p className="mt-1 text-sm text-slate-400">{alertLabels[alert.type]} {alert.threshold != null ? `${alert.threshold} ${evaluation?.currency ?? ""}` : ""}</p>
+            <Link className="font-semibold text-ink hover:text-accent" href={`/stocks/${encodeURIComponent(alert.symbol)}`}>{alert.symbol}</Link>
+            <p className="mt-1 text-sm text-muted">{alertLabels[alert.type]} {alert.threshold != null ? `${alert.threshold} ${evaluation?.currency ?? ""}` : ""}</p>
           </div>
           <div>
-            <p className={evaluation?.error ? "text-sm text-warning" : "text-sm text-slate-200"}>{status}</p>
-            {typeof value === "number" && <p className="mt-1 text-xs text-slate-400">{isPriceAlert(alert.type) ? formatMarketCurrency(value, evaluation?.currency ?? "") : `RSI ${value.toFixed(2)}`}</p>}
+            <p className={evaluation?.error ? "text-sm text-warning" : "text-sm text-ink"}>{status}</p>
+            {typeof value === "number" && <p className="mt-1 text-xs text-muted">{isPriceAlert(alert.type) ? formatMarketCurrency(value, evaluation?.currency ?? "") : `RSI ${value.toFixed(2)}`}</p>}
           </div>
-          <div className="space-y-1 text-xs text-slate-400">
+          <div className="space-y-1 text-xs text-muted">
             <p>{th ? "ตรวจล่าสุด" : "Last checked"} · {date(evaluation?.checkedAt)}</p>
             <p>{th ? "เตือนล่าสุด" : "Last triggered"} · {date(evaluation?.triggeredAt)}</p>
           </div>
@@ -111,14 +111,14 @@ export default function AlertsPage() {
       })}
     </section>
 
-    {events.length > 0 && <section className="rounded-2xl border border-white/[0.08] bg-surface p-4">
-      <h2 className="font-semibold text-white">{th ? "ประวัติการแจ้งเตือนในแอป" : "In-app notification history"}</h2>
-      <ul className="mt-2 divide-y divide-white/[0.08]">{events.map((event) => <li key={`${event.alertId}:${event.key}`} className="flex flex-wrap gap-2 py-2 text-sm text-slate-300">
-        <strong>{event.symbol}</strong><span>{alertLabels[event.type]}</span><time className="text-xs text-slate-400" dateTime={event.triggeredAt}>{date(event.triggeredAt)}</time>
+    {events.length > 0 && <section className="panel p-4">
+      <h2 className="font-semibold text-ink">{th ? "ประวัติการแจ้งเตือนในแอป" : "In-app notification history"}</h2>
+      <ul className="mt-2 divide-y divide-line">{events.map((event) => <li key={`${event.alertId}:${event.key}`} className="flex flex-wrap gap-2 py-2 text-sm text-secondary">
+        <strong>{event.symbol}</strong><span>{alertLabels[event.type]}</span><time className="text-xs text-muted" dateTime={event.triggeredAt}>{date(event.triggeredAt)}</time>
       </li>)}</ul>
     </section>}
 
-    <p className="text-xs text-slate-400">{th
+    <p className="text-xs text-muted">{th
       ? "การตรวจครั้งแรกกำหนดค่าเริ่มต้น เมื่อราคา/RSI ออกจากเงื่อนไขแล้วกลับเข้าใหม่จึงแจ้งเตือน สัญญาณตัดกันแจ้งหนึ่งครั้งต่อวันซื้อขาย"
       : "The first check sets a baseline. An alert fires when a later observation enters the condition, and re-arms after it leaves. Crosses fire once per trading date."}</p>
     {!!alerts.length && <button type="button" onClick={() => {

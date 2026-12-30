@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { SymbolMark } from "@/components/stocks/SymbolMark";
 import { FavoriteButton } from "@/components/stocks/FavoriteButton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { PageShell } from "@/components/ui/PageShell";
@@ -30,7 +31,7 @@ const sorts: Array<[ScreenerSort, string, string]> = [
   ["marketCap", "Market cap ↓", "มูลค่าตลาด ↓"], ["price", "Price ↓", "ราคา ↓"],
   ["momentum", "Signed momentum ↓", "โมเมนตัมแบบมีทิศทาง ↓"], ["volatility", "Volatility ↑", "ความผันผวน ↑"]
 ];
-const fieldClass = "block w-full min-w-0 rounded-xl border border-white/10 bg-elevated px-3 py-2 text-sm text-white";
+const fieldClass = "block w-full min-w-0 rounded-xl border border-line bg-elevated px-3 py-2 text-sm text-ink";
 const basic: Array<[keyof ScreenerFilters, string, string]> = [
   ["minPrice", "Min price", "ราคาต่ำสุด"], ["maxPrice", "Max price", "ราคาสูงสุด"],
   ["minChange", "Min change (%)", "เปลี่ยนแปลงต่ำสุด (%)"], ["maxChange", "Max change (%)", "เปลี่ยนแปลงสูงสุด (%)"],
@@ -103,7 +104,7 @@ export default function ScreenerPage() {
   }
 
   function numberFields(configuration: typeof basic) {
-    return configuration.map(([field, en, thai]) => <label key={field} className="space-y-1 text-xs text-slate-300">
+    return configuration.map(([field, en, thai]) => <label key={field} className="space-y-1 text-xs text-secondary">
       {th ? thai : en}<input value={fields[field]} onChange={(event) => setField(field, event.target.value)} type="number" step="any" className={fieldClass} />
     </label>);
   }
@@ -113,50 +114,50 @@ export default function ScreenerPage() {
       : th ? "ชุดสัญลักษณ์คัดเลือก" : "Curated symbols";
 
   return <PageShell size="wide" className="space-y-5">
-    <h1 className="text-2xl font-bold text-white sm:text-3xl">{t("screener.title")}</h1>
-    <form onSubmit={apply} className="space-y-4 rounded-2xl border border-white/[0.08] bg-surface p-4">
+    <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t("screener.title")}</h1>
+    <form onSubmit={apply} className="space-y-4 panel p-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm text-slate-300">{t("screener.universe")}
+        <label className="space-y-1 text-sm text-secondary">{t("screener.universe")}
           <select value={universe} onChange={(event) => { update({ universe: event.target.value as ScreenerUniverse }); setSelected([]); }} className={fieldClass}>
             {universes.map(([value, en, thai]) => <option key={value} value={value}>{th ? thai : en}</option>)}
           </select>
         </label>
-        {universe === "custom" && <label className="space-y-1 text-sm text-slate-300">{th ? "สัญลักษณ์ (สูงสุด 20)" : "Symbols (up to 20)"}
+        {universe === "custom" && <label className="space-y-1 text-sm text-secondary">{th ? "สัญลักษณ์ (สูงสุด 20)" : "Symbols (up to 20)"}
           <input className={fieldClass} value={customDraft ?? custom} onChange={(event) => setCustomDraft(event.target.value)} placeholder="AAPL, PTT.BK" maxLength={520} required />
         </label>}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {numberFields(basic)}
-        <label className="space-y-1 text-xs text-slate-300">{t("common.currency")}
+        <label className="space-y-1 text-xs text-secondary">{t("common.currency")}
           <select className={fieldClass} value={fields.currency} onChange={(event) => setField("currency", event.target.value)}>
             <option value="">{th ? "ทุกสกุลเงิน" : "All currencies"}</option>
             {[...new Set([...currencies, "USD", "THB", ...(fields.currency ? [fields.currency] : [])])].sort().map((code) => <option key={code}>{code}</option>)}
           </select>
         </label>
       </div>
-      <details className="rounded-xl border border-white/[0.08] p-3">
-        <summary className="cursor-pointer text-sm font-medium text-white">{th ? "ตัวกรองขั้นสูง" : "Advanced filters"}</summary>
+      <details className="rounded-xl border border-line p-3">
+        <summary className="cursor-pointer text-sm font-medium text-ink">{th ? "ตัวกรองขั้นสูง" : "Advanced filters"}</summary>
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {numberFields(advanced)}
-          <label className="space-y-1 text-xs text-slate-300">{th ? "กลุ่มธุรกิจ" : "Sector"}
+          <label className="space-y-1 text-xs text-secondary">{th ? "กลุ่มธุรกิจ" : "Sector"}
             <input className={fieldClass} value={fields.sector} maxLength={60} onChange={(event) => setField("sector", event.target.value)} />
           </label>
-          <label className="space-y-1 text-xs text-slate-300">{th ? "อุตสาหกรรม" : "Industry"}
+          <label className="space-y-1 text-xs text-secondary">{th ? "อุตสาหกรรม" : "Industry"}
             <input className={fieldClass} value={fields.industry} maxLength={60} onChange={(event) => setField("industry", event.target.value)} />
           </label>
-          <label className="space-y-1 text-xs text-slate-300">{t("common.trend")}
+          <label className="space-y-1 text-xs text-secondary">{t("common.trend")}
             <select className={fieldClass} value={fields.trend} onChange={(event) => setField("trend", event.target.value)}>
               <option value="">{th ? "ทั้งหมด" : "Any"}</option><option value="uptrend">{th ? "ขาขึ้น" : "Uptrend"}</option>
               <option value="downtrend">{th ? "ขาลง" : "Downtrend"}</option><option value="sideway">{th ? "ไซด์เวย์" : "Sideway"}</option>
             </select>
           </label>
-          <label className="space-y-1 text-xs text-slate-300">MACD
+          <label className="space-y-1 text-xs text-secondary">MACD
             <select className={fieldClass} value={fields.macdState} onChange={(event) => setField("macdState", event.target.value)}>
               <option value="">{th ? "ทั้งหมด" : "Any"}</option><option value="buy">{th ? "บวก" : "Positive"}</option>
               <option value="sell">{th ? "ลบ" : "Negative"}</option><option value="neutral">{th ? "เป็นกลาง" : "Neutral"}</option>
             </select>
           </label>
-          <label className="space-y-1 text-xs text-slate-300">MA200 (1D)
+          <label className="space-y-1 text-xs text-secondary">MA200 (1D)
             <select className={fieldClass} value={fields.ma200Position} onChange={(event) => setField("ma200Position", event.target.value)}>
               <option value="">{th ? "ทั้งหมด" : "Any"}</option><option value="above">{th ? "เหนือ" : "Above"}</option>
               <option value="below">{th ? "ต่ำกว่า" : "Below"}</option>
@@ -177,10 +178,10 @@ export default function ScreenerPage() {
     </form>
 
     <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-      <label className="space-y-1 text-sm text-slate-300">{th ? "ค้นหาในรายการ" : "Search candidates"}
+      <label className="space-y-1 text-sm text-secondary">{th ? "ค้นหาในรายการ" : "Search candidates"}
         <input type="search" maxLength={80} className={fieldClass} value={filters.query} onChange={(event) => update({ filters: { ...filters, query: event.target.value } })} />
       </label>
-      <label className="space-y-1 text-sm text-slate-300">{th ? "เรียงตาม" : "Sort"}
+      <label className="space-y-1 text-sm text-secondary">{th ? "เรียงตาม" : "Sort"}
         <select className={fieldClass} value={sort} onChange={(event) => update({ sort: event.target.value as ScreenerSort })}>
           {sorts.map(([value, en, thai]) => <option key={value} value={value}>{th ? thai : en}</option>)}
         </select>
@@ -188,13 +189,13 @@ export default function ScreenerPage() {
       {compared.length >= 2 && <Link className="btn-premium" href={`/compare?symbols=${encodeURIComponent(compared.join(","))}`}>{th ? `เปรียบเทียบ ${compared.length} หุ้น` : `Compare ${compared.length} stocks`}</Link>}
     </div>
 
-    {!key && <p className="text-sm text-slate-400">{th ? "กรอกสัญลักษณ์และใช้ตัวกรองเพื่อโหลดรายการ" : "Enter symbols and apply to load your list."}</p>}
-    {key && !current && <p role="status" className="text-sm text-slate-400">{th ? "กำลังโหลดข้อมูลคัดกรอง…" : "Loading candidates…"}</p>}
+    {!key && <p className="text-sm text-muted">{th ? "กรอกสัญลักษณ์และใช้ตัวกรองเพื่อโหลดรายการ" : "Enter symbols and apply to load your list."}</p>}
+    {key && !current && <p role="status" className="text-sm text-muted">{th ? "กำลังโหลดข้อมูลคัดกรอง…" : "Loading candidates…"}</p>}
     {current?.error && <ErrorState message={current.error === "symbol_not_found"
       ? th ? "ไม่พบสัญลักษณ์ในรายการ" : "No symbols in this list were found."
       : th ? "ไม่สามารถโหลดชุดข้อมูลได้" : "Could not load the candidate universe."} onRetry={() => setRevision((previous) => previous + 1)} />}
     {data && <>
-      <div className="space-y-1 text-sm text-slate-400">
+      <div className="space-y-1 text-sm text-muted">
         <p>{scope} · {data.source} · {th ? "ดึงข้อมูล" : "Retrieved"} {new Date(data.fetchedAt).toLocaleString(dates)}</p>
         <p>{th ? `ตรงตัวกรอง ${result.stocks.length} จาก ${data.candidateCount} รายการ` : `${result.stocks.length} of ${data.candidateCount} candidates match`}
           {result.missing > 0 && (th ? ` · ขาดตัวชี้วัด ${result.missing} รายการ` : ` · ${result.missing} missing required metrics`)}
@@ -205,21 +206,30 @@ export default function ScreenerPage() {
       {result.error ? <p role="alert" className="text-sm text-warning">{result.error === "currency_required"
         ? th ? "เลือกสกุลเงินก่อนกรองหรือเรียงราคาและมูลค่าตลาด" : "Select a currency to filter or sort prices and market caps."
         : th ? "ตรวจสอบช่วงตัวเลขของตัวกรอง" : "Check the numeric filter bounds."}</p>
-        : !result.stocks.length ? <p className="text-sm text-slate-400">{t("screener.noResults")}</p> : <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-surface">
-          {result.stocks.map((stock) => <article key={stock.symbol} className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_auto]">
-            <div className="min-w-0">
-              <Link className="font-semibold text-white hover:text-accent" href={`/stocks/${encodeURIComponent(stock.symbol)}`}>{stock.symbol}</Link>
-              <p className="break-words text-xs text-slate-400">{stock.name}{stock.sector ? ` · ${stock.sector}` : ""}</p>
-              {stock.marketTime && <p className="mt-1 text-xs text-slate-400">{t("common.marketTime")} {new Date(stock.marketTime).toLocaleString(dates)}</p>}
-            </div>
-            <div className="min-w-0 space-y-1 text-sm text-slate-300">
-              <p>{formatMarketCurrency(stock.latestPrice, stock.currency ?? "")} · {stock.changePercent == null ? "—" : `${stock.changePercent.toFixed(2)}%`} · {th ? "ปริมาณ" : "Vol."} {formatCompactNumber(stock.volume, dates)}</p>
-              {needs.technical && <p className="text-xs text-slate-400">RSI {stock.rsi?.toFixed(1) ?? "—"} · MACD {stock.macdState ?? "—"} · σ {stock.volatility == null ? "—" : `${stock.volatility}%`} · {stock.technicalDate ?? "—"}</p>}
-              {needs.fundamental && <p className="text-xs text-slate-400">P/E {stock.pe?.toFixed(2) ?? "—"} · {th ? "อัตราปันผล" : "Yield"} {stock.dividendYield == null ? "—" : `${stock.dividendYield.toFixed(2)}%`}</p>}
+        : !result.stocks.length ? <p className="text-sm text-muted">{t("screener.noResults")}</p> : <div className="divide-y divide-line panel">
+          {result.stocks.map((stock) => <article key={stock.symbol} className="grid items-center gap-3 p-4 hover:bg-accent/5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_auto]">
+            <Link className="group flex min-w-0 items-center gap-3" href={`/stocks/${encodeURIComponent(stock.symbol)}`}>
+              <SymbolMark symbol={stock.symbol} />
+              <div className="min-w-0">
+                <h3 className="break-words text-sm font-semibold group-hover:text-accent">{stock.symbol}</h3>
+                <p className="break-words text-xs text-muted">{stock.name}{stock.sector ? ` · ${stock.sector}` : ""}</p>
+                {stock.marketTime && <p className="mt-1 text-xs text-muted">{t("common.marketTime")} {new Date(stock.marketTime).toLocaleString(dates)}</p>}
+              </div>
+            </Link>
+            <div className="min-w-0 space-y-1 text-sm text-secondary">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-semibold text-ink">{formatMarketCurrency(stock.latestPrice, stock.currency ?? "", dates)}</span>
+                <span className={`font-semibold ${!stock.changePercent ? "text-muted" : stock.changePercent > 0 ? "text-success" : "text-danger"}`}>
+                  {stock.changePercent == null ? "—" : `${stock.changePercent > 0 ? "+" : ""}${stock.changePercent.toFixed(2)}%`}
+                </span>
+                <span className="text-xs text-muted">{th ? "ปริมาณ" : "Vol."} {formatCompactNumber(stock.volume, dates)}</span>
+              </p>
+              {needs.technical && <p className="text-xs text-muted">RSI {stock.rsi?.toFixed(1) ?? "—"} · MACD {stock.macdState ?? "—"} · σ {stock.volatility == null ? "—" : `${stock.volatility}%`} · {stock.technicalDate ?? "—"}</p>}
+              {needs.fundamental && <p className="text-xs text-muted">P/E {stock.pe?.toFixed(2) ?? "—"} · {th ? "อัตราปันผล" : "Yield"} {stock.dividendYield == null ? "—" : `${stock.dividendYield.toFixed(2)}%`}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <FavoriteButton compact stock={{ symbol: stock.symbol, name: stock.name, price: stock.latestPrice ?? undefined, changePercent: stock.changePercent ?? undefined }} />
-              <label className="flex items-center gap-2 py-2 text-xs text-slate-300"><input type="checkbox" checked={compared.includes(stock.symbol)} disabled={compared.length >= 4 && !compared.includes(stock.symbol)}
+              <label className="flex items-center gap-2 py-2 text-xs text-secondary"><input type="checkbox" checked={compared.includes(stock.symbol)} disabled={compared.length >= 4 && !compared.includes(stock.symbol)}
                 onChange={(event) => setSelected((previous) => event.target.checked ? [...compared, stock.symbol] : previous.filter((symbol) => symbol !== stock.symbol))} aria-label={`${t("nav.compare")} ${stock.symbol}`} />{t("nav.compare")}</label>
             </div>
           </article>)}

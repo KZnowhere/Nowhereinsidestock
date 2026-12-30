@@ -1,23 +1,17 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { Globe2 } from "lucide-react";
 import { useI18n } from "./I18nProvider";
 
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+export function LanguageSwitcher() {
   const { locale, setLocale, t } = useI18n();
   const nextLocale = locale === "en" ? "th" : "en";
-
+  const label = `${t("language.label")} · ${nextLocale === "th" ? t("language.thai") : t("language.english")}`;
   return (
-    <button
-      type="button"
-      onClick={() => setLocale(nextLocale)}
-      aria-label={`${t("language.label")}: ${nextLocale === "th" ? t("language.thai") : t("language.english")}`}
-      className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] px-2.5 text-xs font-semibold text-slate-300 transition hover:border-white/[0.18] hover:text-white"
-    >
-      <Languages size={14} />
-      <span>{locale === "en" ? "EN" : "TH"}</span>
-      {!compact ? <span className="text-slate-600">/</span> : null}
-      {!compact ? <span className="text-slate-500">{locale === "en" ? "TH" : "EN"}</span> : null}
+    <button type="button" onClick={() => setLocale(nextLocale)} aria-label={label} title={label}
+      className="inline-flex h-10 min-w-9 items-center justify-center gap-2 rounded-lg px-1 text-[13px] font-semibold text-secondary transition hover:bg-elevated hover:text-accent sm:px-3">
+      <Globe2 size={18} className="hidden sm:block" strokeWidth={1.8} />
+      {locale.toUpperCase()}
     </button>
   );
 }

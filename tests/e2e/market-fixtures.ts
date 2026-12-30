@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { benchmarks } from "../../lib/finance/benchmarks";
 import { alignPerformance } from "../../lib/finance/trading-dates";
 import { buildDailySeries } from "../../lib/indicators/daily-series";
 import type { ChartRange, QuoteResponse, RankingStock } from "../../lib/types/market";
@@ -32,6 +33,12 @@ function fixtureQuote(symbol: string, range: ChartRange, value = prices[symbol] 
 
 export async function mockMarket(page: Page) {
   const market = { aapl: 110, minute: 0, failDetail: false, quotes: 0, chartRequests: 0 };
+  await page.route("**/api/benchmarks", (route) => route.fulfill({
+    json: Object.fromEntries(benchmarks.map(({ symbol }, index) => [symbol, {
+      points: fixtureQuote(symbol, "1Y", 100 * (index + 1)).candles.map(({ date, close }) => ({ date, close })),
+      stale: false
+    }]))
+  }));
   await page.route(/\/api\/(quote|stocks)\//, async (route) => {
     const url = new URL(route.request().url());
     const symbol = decodeURIComponent(url.pathname.split("/").at(-1)!);

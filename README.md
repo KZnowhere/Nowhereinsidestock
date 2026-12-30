@@ -11,6 +11,14 @@ NowhereInsideStock is a Thai and English stock research workspace by NOWHEREDEV.
 
 The application uses Next.js App Router, React, TypeScript, Tailwind CSS, Recharts, and Zustand. PostgreSQL is optional for the alert worker.
 
+## Market overview
+
+The InsideStock home screen opens with four daily-close charts and a five-row market movers list. Select the S&P 500, Nasdaq Composite, TDEX.BK (the SET50 ETF), or USD/THB. Card changes use the last two closes. Each miniature chart covers one month. The expanded chart measures the change between the first and last displayed sessions. Its periods cover 7, 30, 90, 180 or 365 calendar days back from the latest close. Inspect individual sessions by pointer, touch, arrow keys, Home or End.
+
+The overview loads a benchmark snapshot and one ranking. Changing the chart or its period reuses the snapshot. Changing a ranking requests that list. Individual Magnificent Seven quotes load when you open the quote charts. Refresh retries both visible panels. The overview uses the same provider caches as the research pages.
+
+Open stock search with Ctrl+K or Cmd+K. Desktop navigation moves into a menu on smaller screens, with shortcuts along the bottom on phones. English and Thai text use bundled Inter and Noto Sans Thai fonts. The light theme is the default. The server reads the language and theme preferences from the `nis-locale` and `nis-theme` cookies.
+
 ## Local development
 
 Use Node.js 22 or newer. CI runs Node.js 22.
@@ -41,6 +49,7 @@ The API validates stock symbols and parameters server-side. Errors include a mac
 | Route | Behavior |
 | --- | --- |
 | `/api/quote/[symbol]`, `/api/stocks/[symbol]` | Compatibility aliases. The default `view=detail` combines quote, history, and available fundamentals. `summary` requests a quote only. `technical` skips fundamentals. `chart` returns display candles and overlays. |
+| `/api/benchmarks` | One year of completed daily closes and a stale flag per available instrument. Successful instruments stay available if another fails. Returns a provider error if all fail. |
 | `/api/search?q=…` | Ticker and company suggestions. |
 | `/api/compare?symbols=…&range=…` | Daily price performance rebased on a shared interval. |
 | `/api/rankings/[rankingType]` | Up to ten eligible candidates, with source, scope, timing, and counts. |

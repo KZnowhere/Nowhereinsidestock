@@ -13,7 +13,7 @@ export function ChartTimeframeSelector({ value, onChange }: ChartTimeframeSelect
       <div className="flex min-w-max items-center gap-2 pr-1">
         {ranges.map((range) => {
           const isActive = value === range;
-          return <button aria-pressed={isActive} aria-label={locale === "th" ? `ช่วงเวลา ${range}` : `${range} timeframe`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] transition focus:outline-none focus:ring-2 focus:ring-accent/50 ${isActive ? "border-accent/60 bg-accent/10 text-accent" : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-accent/40 hover:text-white"}`} key={range} onClick={() => onChange(range)} type="button">{range}</button>;
+          return <button aria-pressed={isActive} aria-label={locale === "th" ? `ช่วงเวลา ${range}` : `${range} timeframe`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] transition focus:outline-none focus:ring-2 focus:ring-accent/50 ${isActive ? "border-accent/60 bg-accent/10 text-accent" : "border-line bg-elevated text-secondary hover:border-accent/40 hover:text-ink"}`} key={range} onClick={() => onChange(range)} type="button">{range}</button>;
         })}
       </div>
     </div>
